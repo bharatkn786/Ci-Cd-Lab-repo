@@ -1,0 +1,35 @@
+# One job with two tasks: build the summary table, then check it.
+# Paths are relative to THIS file, so ../src means the src folder at the repo root.
+
+resources:
+  jobs:
+    daily_summary:
+      name: daily_trip_summary
+      description: Builds the daily taxi trip summary, then runs data checks on it.
+      tags:
+        project: dbx_cicd_lab
+      max_concurrent_runs: 1
+      timeout_seconds: 1800     # added in Chapter 4.4
+
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # every day at 06:00
+        timezone_id: UTC
+        pause_status: ${var.schedule_status}
+
+      # Job parameters are passed to every notebook task as widget values.
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+
+      tasks:
+        - task_key: build_summary
+          notebook_task:
+            notebook_path: ../src/build_summary.py
+
+        - task_key: check_summary
+          depends_on:
+            - task_key: build_summary
+          notebook_task:
+            notebook_path: ../src/checks.py

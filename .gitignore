@@ -1,0 +1,12 @@
+# Bundle working files: created on every deploy, never commit them
+.databricks/
+
+# Python leftovers
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local secrets and settings: never commit these
+.env
+*.token
+.databrickscfg

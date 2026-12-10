@@ -1,0 +1,51 @@
+# databricks.yml: the main file of a Declarative Automation Bundle.
+# It says what this project is, which resource files belong to it,
+# and where it can be deployed (the targets).
+
+bundle:
+  name: dbx_cicd_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog that holds the lab schemas. In Free Edition it is usually "workspace".
+    default: workspace
+  schema:
+    description: Schema the job writes to. Each target sets its own.
+    default: cicd_dev
+  schedule_status:
+    description: PAUSED or UNPAUSED for the daily schedule.
+    default: PAUSED
+
+targets:
+  # Your personal sandbox. Deployed from the workspace UI while you work.
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: cicd_dev
+
+  # A shared test copy. GitHub Actions deploys here for every pull request.
+  staging:
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    presets:
+      name_prefix: "[staging] "
+    variables:
+      schema: cicd_staging
+
+  # The real thing. GitHub Actions deploys here after a merge to main and an approval.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_MANAGE
+        user_name: ${workspace.current_user.userName}
+    variables:
+      schema: cicd_prod
+      schedule_status: UNPAUSED
