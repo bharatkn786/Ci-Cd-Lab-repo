@@ -42,3 +42,8 @@ A daily job builds a small summary table from the built-in sample taxi data (`sa
 ## Secrets this repo needs (Chapter 4.2)
 
 `DATABRICKS_HOST` and `DATABRICKS_TOKEN` as GitHub repository secrets. **Never** put them in a file.
+
+## How to run
+
+Open this folder in a Databricks workspace as a Git folder.
+The labs in "CI/CD on Databricks" add the code step by step.
